@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'nonce-NONCE'; script-src 'nonce-NONCE'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style nonce="NONCE">
+*{box-sizing:border-box}
+body{margin:0 auto;padding:24px;max-width:980px;color:var(--vscode-foreground);font:14px/1.6 var(--vscode-font-family)}
+main{display:flex;flex-direction:column;min-height:calc(100vh - 48px);gap:16px}
+header,.line,footer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+h1{font-size:20px;margin:0;font-weight:600}
+small,output,p{font-size:12px;color:var(--vscode-descriptionForeground);margin:0}
+.mark{display:inline-block;width:8px;height:8px;border-radius:50%;background:#409eff;margin-right:8px}
+input,select,textarea,button{border:1px solid var(--vscode-input-border,var(--vscode-panel-border));border-radius:6px;background:var(--vscode-input-background);color:var(--vscode-input-foreground);font:inherit;padding:8px}
+input:focus,textarea:focus,button:focus-visible,select:focus{outline:1px solid var(--vscode-focusBorder);outline-offset:2px}
+textarea{resize:vertical;min-height:224px;flex:1;display:block;font-family:var(--vscode-editor-font-family,monospace);line-height:1.65;tab-size:4;padding:16px;width:100%;white-space:pre}
+label{font-weight:500}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.fields label{display:grid;gap:8px}
+input,select{width:100%;height:40px}
+button{cursor:pointer;padding:8px 16px;border-color:transparent;background:var(--vscode-button-background);color:var(--vscode-button-foreground)}
+button:hover{background:var(--vscode-button-hoverBackground)}
+#clear{background:transparent;color:var(--vscode-textLink-foreground);padding:0 8px;font-size:12px}
+#clear:hover{text-decoration:underline}
+kbd{font:12px var(--vscode-editor-font-family);padding:2px 6px;border-radius:4px;background:var(--vscode-keybindingLabel-background);color:var(--vscode-keybindingLabel-foreground)}
+footer{border-top:1px solid var(--vscode-panel-border);padding-top:16px}
+@media(max-width:480px){body{padding:16px}.fields{grid-template-columns:1fr}footer button{width:100%}}
+</style>
+</head>
+<body>
+<main>
+<header><h1><span class="mark"></span>代码逐字输入</h1><small>代码仅保留在当前窗口</small></header>
+<div class="line"><label for="src">待输入代码</label><div><output id="stats" for="src speed"></output> <button id="clear">清空</button></div></div>
+<textarea id="src" aria-label="待输入代码" placeholder="在这里粘贴代码，保留原有换行和缩进" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea>
+<div class="fields">
+<label>输入速度（字/秒，1–100）<input id="speed" type="number" min="1" max="100" required></label>
+<label>启动快捷键<select id="key"></select></label>
+</div>
+<p>应用后，在目标文件里单击要插入的位置，按 <kbd id="hint"></kbd> 开始。输入期间只接受 <kbd>Win</kbd> 和 <kbd>Esc</kbd>。按 Esc 或切出窗口会停止，已输入的代码保留。</p>
+<footer><small>按 <kbd>Ctrl + Enter</kbd> 应用设置</small><button id="apply" disabled>应用并返回编辑器</button></footer>
+</main>
+<script nonce="NONCE">
+const api=acquireVsCodeApi();
+const el=id=>document.getElementById(id);
+const src=el('src'),speed=el('speed'),key=el('key'),apply=el('apply');
+function update(){
+ const n=Array.from(src.value).length;
+ const s=speed.valueAsNumber;
+ el('stats').textContent=n+' 字'+(n && speed.validity.valid?' · 约 '+Math.ceil(n/s)+' 秒':'');
+ el('hint').textContent=key.selectedOptions[0]?.textContent || '';
+ apply.textContent=n?'应用并返回编辑器':'保存设置并清空代码';
+}
+window.addEventListener('message',({data})=>{
+ src.value=data.draft;
+ speed.value=data.speed;
+ key.replaceChildren(...data.keys.map(([id,label])=>new Option(label,id)));
+ key.value=data.key;
+ apply.disabled=false;
+ update();src.focus();
+});
+function edit(){update();api.postMessage({type:'draft',text:src.value});}
+src.oninput=edit;
+src.onkeydown=e=>{
+ if(e.key==='Tab' && !e.shiftKey && !e.ctrlKey && !e.altKey){
+   e.preventDefault();src.setRangeText('\t',src.selectionStart,src.selectionEnd,'end');edit();
+ }
+};
+el('clear').onclick=()=>{src.value='';edit();src.focus();};
+speed.oninput=key.onchange=update;
+apply.onclick=()=>{
+ if(!speed.reportValidity())return;
+ api.postMessage({type:'apply',text:src.value,speed:speed.valueAsNumber,key:key.value});
+};
+api.postMessage({type:'load'});
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey && e.key==='Enter'){e.preventDefault();apply.click();}
+});
+</script>
+</body></html>

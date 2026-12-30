@@ -1,0 +1,100 @@
+{
+  "name": "code-by-character",
+  "displayName": "代码逐字输入",
+  "description": "预填代码，按快捷键逐字写入编辑器。支持调速、临时键盘保护和 Esc 停止。",
+  "publisher": "aiwoke-local",
+  "version": "1.0.0",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./extension.js",
+  "extensionKind": [
+    "ui"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "codeByChar.panel",
+        "title": "打开面板",
+        "category": "代码逐字输入"
+      },
+      {
+        "command": "codeByChar.start",
+        "title": "开始输入",
+        "category": "代码逐字输入"
+      },
+      {
+        "command": "codeByChar.stop",
+        "title": "停止输入",
+        "category": "代码逐字输入"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "codeByChar.start",
+        "key": "ctrl+alt+y",
+        "when": "editorTextFocus && !editorReadonly && !codeByChar.busy && codeByChar.key == 'ctrl+alt+y'"
+      },
+      {
+        "command": "codeByChar.start",
+        "key": "ctrl+alt+k",
+        "when": "editorTextFocus && !editorReadonly && !codeByChar.busy && codeByChar.key == 'ctrl+alt+k'"
+      },
+      {
+        "command": "codeByChar.start",
+        "key": "ctrl+alt+9",
+        "when": "editorTextFocus && !editorReadonly && !codeByChar.busy && codeByChar.key == 'ctrl+alt+9'"
+      },
+      {
+        "command": "codeByChar.start",
+        "key": "ctrl+shift+f9",
+        "when": "editorTextFocus && !editorReadonly && !codeByChar.busy && codeByChar.key == 'ctrl+shift+f9'"
+      },
+      {
+        "command": "codeByChar.start",
+        "key": "ctrl+alt+enter",
+        "when": "editorTextFocus && !editorReadonly && !codeByChar.busy && codeByChar.key == 'ctrl+alt+enter'"
+      },
+      {
+        "command": "codeByChar.start",
+        "key": "f8",
+        "when": "editorTextFocus && !editorReadonly && !codeByChar.busy && codeByChar.key == 'f8'"
+      },
+      {
+        "command": "codeByChar.start",
+        "key": "f9",
+        "when": "editorTextFocus && !editorReadonly && !codeByChar.busy && codeByChar.key == 'f9'"
+      },
+      {
+        "command": "codeByChar.start",
+        "key": "f10",
+        "when": "editorTextFocus && !editorReadonly && !codeByChar.busy && codeByChar.key == 'f10'"
+      },
+      {
+        "command": "codeByChar.stop",
+        "key": "escape",
+        "when": "codeByChar.busy"
+      }
+    ]
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/xiaxialuoyun/code-by-character.git"
+  },
+  "homepage": "https://github.com/xiaxialuoyun/code-by-character#readme",
+  "bugs": {
+    "url": "https://github.com/xiaxialuoyun/code-by-character/issues"
+  },
+  "keywords": [
+    "typing",
+    "code demo",
+    "presentation",
+    "逐字输入"
+  ]
+}

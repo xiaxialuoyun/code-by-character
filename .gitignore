@@ -1,0 +1,7 @@
+Guard.exe
+*.vsix
+*.zip
+*.log
+.vscode/
+node_modules/
+tests/Keys.exe
